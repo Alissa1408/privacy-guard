@@ -1,6 +1,6 @@
 # Privacy Guard
 
-Privacy Guard controlla un testo prima che venga inviato a un sistema di AI e segnala le parole che sembrano dati personali: nomi, indirizzi email, numeri di telefono, codici fiscali, IBAN.
+Privacy Guard controlla un testo prima che venga inviato a un sistema di AI. Trova le parole che sembrano dati personali (nomi, email, numeri di telefono, indirizzi, date, codici come IBAN e codice fiscale) e le sostituisce con etichette numerate come `[NOME_1]` o `[TELEFONO_1]`. Quando l'AI ha risposto, l'app rimette i dati veri al posto delle etichette.
 
 Progetto universitario per il corso di Data Mining, di Alissa Di Lorenzo e Sofia Verruso.
 
@@ -8,19 +8,19 @@ Progetto universitario per il corso di Data Mining, di Alissa Di Lorenzo e Sofia
 
 Chi usa un chatbot spesso incolla email, contratti o messaggi senza togliere i dati delle persone citate. Una volta inviato, il testo arriva ai server di un'altra azienda e chi l'ha scritto non ne ha più il controllo. Per un'organizzazione è un problema di governance: bisogna sapere quali dati escono e poterli fermare prima.
 
-Privacy Guard fa il controllo sul computer di chi scrive. L'app segnala le parole sospette, poi è la persona a decidere se toglierle.
+Privacy Guard fa il controllo sul computer di chi scrive. L'app mostra i dati trovati e una versione anonima del testo, pronta da copiare. È la persona a decidere cosa inviare.
 
 ## Dataset
 
-Usiamo la versione da circa 43.000 frasi (`pii-masking-43k`) del dataset AI4Privacy, pubblicato su Kaggle: <https://www.kaggle.com/datasets/verracodeguacas/ai4privacy-pii>
+Usiamo la parte in italiano (`italian_pii_50k.jsonl`, circa 51.000 frasi) del dataset AI4Privacy, pubblicato su Kaggle: <https://www.kaggle.com/datasets/verracodeguacas/ai4privacy-pii>
 
-Le frasi sono in inglese e i dati personali che contengono sono inventati. Ogni frase è già divisa in pezzi di parola (token), ciascuno con un'etichetta che dice se fa parte di un dato personale.
+I dati personali nelle frasi sono inventati. Per ogni frase il dataset indica da quale carattere a quale carattere va ciascun dato e di che tipo è (per esempio `[0, 5, 'FIRSTNAME_1']`).
 
-Il dataset non è in questo repository: ha una sua licenza e i file sono grandi. Per rieseguire il notebook:
+Il dataset non è in questo repository: ha una sua licenza e i file sono grandi. Per rieseguire il progetto:
 
 1. scaricare il file zip da Kaggle;
 2. estrarlo nella cartella `data/` del progetto;
-3. controllare che il file si trovi in `data/archive/pii-masking-43k/PII43k.csv`.
+3. controllare che il file si trovi in `data/archive/pii-masking-200k/italian_pii_50k.jsonl`.
 
 Per usare solo l'app il dataset non serve, perché il modello già addestrato è nel repository.
 
@@ -35,10 +35,11 @@ conda env create -f environment.yml
 conda activate privacy-guard
 ```
 
-Per aprire il notebook con l'analisi e l'addestramento:
+Per preparare i dati e addestrare il modello (servono il dataset e circa due minuti):
 
 ```bash
-jupyter notebook privacy_guard.ipynb
+python dati.py
+python modelli.py
 ```
 
 Per avviare l'app:
@@ -47,52 +48,63 @@ Per avviare l'app:
 streamlit run app.py
 ```
 
-Il modello salvato è stato creato con Python 3.11 e scikit-learn 1.9.1. Con un'altra versione di scikit-learn potrebbe non caricarsi: in quel caso basta rieseguire il notebook, che lo salva di nuovo.
+Il modello salvato è stato creato con scikit-learn 1.9.1. Con un'altra versione di scikit-learn potrebbe non caricarsi: in quel caso basta rieseguire `dati.py` e `modelli.py`.
 
 ### File
 
-| File | Contenuto |
-|---|---|
-| `privacy_guard.ipynb` | preparazione dei dati, addestramento, esperimenti |
-| `app.py` | app Streamlit |
-| `modello.joblib` | rete neurale addestrata |
-| `vettorizzatore.joblib` | trasforma le caratteristiche delle parole in numeri |
-| `environment.yml` | ambiente conda |
+| File | Passo | Contenuto |
+|---|---|---|
+| `dati.py` | 1 | legge il dataset, divide le frasi in parole, trasforma le parole in numeri |
+| `regole.py` | 2 | espressioni regolari per email, cellulare italiano, codice fiscale, IBAN e indirizzi |
+| `modelli.py` | 3 | addestra la rete neurale e misura i risultati |
+| `app.py` | 4 | app Streamlit |
+| `modello.joblib` | | rete neurale addestrata |
+| `vettorizzatore.joblib` | | trasforma le caratteristiche delle parole in numeri |
+| `.streamlit/config.toml` | | colori dell'app |
+| `environment.yml` | | ambiente conda |
 
 ## Metodo
 
-1. Prendiamo un campione casuale di 5.000 frasi.
-2. Ricostruiamo le parole intere. Nel dataset alcune sono spezzate in pezzi che iniziano con `##`: li riuniamo, e la parola conta come dato personale se lo è almeno uno dei suoi pezzi. Otteniamo 114.462 parole, di cui 22.914 sono dati personali.
-3. Descriviamo ogni parola con alcune caratteristiche: la parola stessa, la lunghezza, le ultime tre lettere, la presenza di numeri, punti o chiocciole, la parola prima e quella dopo.
-4. Trasformiamo le caratteristiche in numeri con `DictVectorizer` e addestriamo una rete neurale (`MLPClassifier`) con 50 neuroni e 10 epoche.
-5. Dividiamo i dati per frase: 4.000 frasi per l'addestramento e 1.000 per il test. Così le parole di una stessa frase non finiscono in entrambi i gruppi.
+1. **Campione.** Prendiamo 6.000 frasi a caso dal dataset italiano.
+2. **Categorie.** Il dataset ha 56 tipi di dato. Li raggruppiamo in 7 categorie: NOME, EMAIL, TELEFONO, INDIRIZZO, DATA, CODICE (IBAN, codice fiscale, carte, password...) e WEB (indirizzi IP, URL...). I tipi che non identificano una persona, come la valuta o il colore degli occhi, contano come parole normali (`O`).
+3. **Parole.** Dividiamo ogni frase in parole con la stessa regola usata nell'app, e diamo a ogni parola la categoria del dato in cui cade. Otteniamo 219.802 parole, di cui 50.726 sono dati personali.
+4. **Nomi italiani.** Nel dataset le frasi sono in italiano, ma quasi tutti i nomi sono stranieri (per esempio "Tyree Hamill"). Nelle prime prove il modello riconosceva "Giulia" ma non "Rossi". Per questo sostituiamo, una volta su due, i nomi e i cognomi del dataset con nomi italiani comuni presi da due liste in `dati.py`. Dalle liste abbiamo tolto i cognomi che sono anche parole comuni, come Costa, Villa o Gentile, per non insegnare al modello che "la villa" è un nome.
+5. **Parole in numeri.** Descriviamo ogni parola con alcune caratteristiche: la parola stessa, la lunghezza, le ultime tre lettere, se contiene numeri o una chiocciola, se inizia con la maiuscola, la parola prima e quella dopo. `DictVectorizer` trasforma queste caratteristiche in 64.771 colonne di numeri.
+6. **Allenamento e test.** Dividiamo per frase: 4.800 frasi (80%) per l'addestramento e 1.200 (20%) per il test. Così le parole di una stessa frase non finiscono in entrambi i gruppi.
+7. **Modello.** Addestriamo una rete neurale (`MLPClassifier`) con 20 neuroni e 10 epoche, che per ogni parola sceglie una delle 8 classi (le 7 categorie più `O`).
 
-Al modello affianchiamo delle regole (espressioni regolari) per i dati con un formato fisso: email, numeri di cellulare italiani, codice fiscale e IBAN italiano.
+Al modello affianchiamo delle regole (espressioni regolari) per i dati con un formato fisso. Quando una regola e il modello segnalano la stessa parola, vince la regola: in "a Torino" la regola dice `[INDIRIZZO]` e il modello non può trasformarlo in `[NOME]`.
 
-Nell'app una parola viene evidenziata quando la probabilità calcolata dal modello (`predict_proba`) supera una soglia, che si regola con un cursore da 0,5 a 0,99. Il valore iniziale è 0,8.
+Nell'app una parola viene segnalata quando la probabilità che *non* sia una parola normale supera una soglia, regolabile da 0,5 a 0,99 (valore iniziale 0,5). Le parole vicine con la stessa categoria diventano un'unica etichetta: "Giulia Bianchi" diventa un solo `[NOME_1]`.
+
+Le etichette sono numerate per categoria (`[NOME_1]`, `[NOME_2]`, `[CODICI_1]`...) e lo stesso dato ripetuto prende sempre lo stesso numero. L'app ricorda quale dato c'è dietro ogni etichetta: nella sezione "Rimetti i dati veri" si incolla la risposta dell'AI e ogni etichetta torna il suo dato, anche se l'AI ha cambiato l'ordine delle frasi. Se nella risposta ci sono etichette che l'app non conosce, per esempio `[CODICE FISCALE]` inventata dall'AI, l'app le lascia com'erano e le mostra in un avviso.
 
 ## Risultati
 
-Sulle 1.000 frasi di test, con soglia 0,5, il modello ha una precisione di 0,98, un richiamo di 0,97 e un F1 di 0,98 sulla classe "dato personale".
+Sulle 1.200 frasi di test:
 
-Abbiamo provato a cambiare il numero di neuroni e di epoche:
+| Categoria | Precisione | Richiamo | F1 |
+|---|---:|---:|---:|
+| NOME | 0,89 | 0,88 | 0,89 |
+| EMAIL | 1,00 | 0,99 | 1,00 |
+| TELEFONO | 0,51 | 0,42 | 0,46 |
+| INDIRIZZO | 0,87 | 0,73 | 0,80 |
+| DATA | 0,88 | 0,79 | 0,83 |
+| CODICE | 0,74 | 0,85 | 0,79 |
+| WEB | 0,94 | 0,97 | 0,95 |
 
-| Neuroni | Epoche | Precisione | Richiamo | F1 | Secondi |
-|---:|---:|---:|---:|---:|---:|
-| 10 | 10 | 0,983 | 0,980 | 0,982 | 17,7 |
-| 50 | 10 | 0,985 | 0,974 | 0,979 | 76,2 |
-| 100 | 10 | 0,981 | 0,976 | 0,978 | 157,3 |
-| 50 | 5 | 0,984 | 0,982 | 0,983 | 38,7 |
-| 50 | 20 | 0,976 | 0,979 | 0,977 | 159,1 |
+Le email hanno un formato riconoscibile e il modello non sbaglia quasi mai. I numeri di telefono del dataset invece hanno formati di molti paesi diversi e il modello li confonde con altri codici: per questo il telefono italiano è coperto anche da una regola.
 
-Aumentare neuroni o epoche allunga i tempi e non migliora il risultato. Con 50 neuroni l'F1 scende da 0,983 a 0,977 passando da 5 a 20 epoche, un possibile segnale di overfitting. Le differenze però sono piccole e ogni configurazione è stata provata una volta sola.
+Anche le frasi di test contengono nomi presi dalle liste, quindi lo 0,89 sui nomi è un po' ottimista. Per questo abbiamo provato a mano anche cognomi che nelle liste non ci sono: "Verdi" e "Galli" vengono riconosciuti, "Gallo", "Neri" e "Testa" no.
+
+Con il dataset inglese usato all'inizio, la frase "Domani andiamo al mare con gli amici e poi mangiamo una pizza" dava falsi allarmi su "andiamo", "al" e "mangiamo". Con il dataset italiano non segnala più nessuna parola.
 
 ## Limiti
 
-- Il dataset è sintetico e in inglese. L'F1 di 0,98 vale per frasi simili a quelle del dataset, non per testi reali.
-- Sull'italiano il modello dà molti falsi allarmi. Nella frase "Domani andiamo al mare con gli amici e poi mangiamo una pizza", con soglia 0,8, segnala "andiamo", "al" e "mangiamo".
-- La soglia è un compromesso. Alzandola diminuiscono i falsi allarmi, ma sfuggono più dati veri: in "I am Mario Rossi", con soglia 0,8, il modello segnala "mario" e non "rossi".
-- Gli indirizzi vengono riconosciuti solo in parte. Di "via Roma 12 a Milano" il modello segnala, con soglia 0,5, soltanto "via" e "roma".
+- Il dataset è sintetico. Le liste di nomi italiani aiutano, ma i cognomi che sono anche parole comuni sfuggono ancora: in "Ho parlato con Chiara Gallo e con Davide Neri" il modello segnala i nomi ma non "Gallo" e "Neri".
+- Gli indirizzi sono coperti da una regola semplice: "via/viale/piazza/corso/largo/vicolo + nome con la maiuscola + numero civico" (per esempio "via Garibaldi 12" o "piazza Duomo 3/A"), più 15 città principali quando seguono "a" o "in". Restano fuori gli indirizzi senza numero civico, altri tipi di strada (per esempio "lungomare" o "strada"), i nomi di via scritti in minuscolo e le città che non sono nella lista, come "a Lecce". Le città della lista vengono segnalate anche quando non indicano dove abita qualcuno, come in "una gita a Roma".
+- Qualche errore strano sulla punteggiatura: in una frase che finisce con una data ("entro il 15/03/2025.") il punto finale viene segnato come `[DATI_WEB_1]`.
+- La soglia è un compromesso. Alzandola diminuiscono i falsi allarmi, ma sfuggono più dati veri.
 - Le regole per telefono, codice fiscale e IBAN coprono solo i formati italiani e non riconoscono, per esempio, un IBAN scritto con gli spazi.
 
 Privacy Guard aiuta a controllare un testo, ma non garantisce che sia privo di dati personali.

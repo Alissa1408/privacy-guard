@@ -1,5 +1,12 @@
-# Dataset: si scarica da Kaggle (vedi README)
+# Dataset: si scarica da Kaggle (vedi README). Contiene file da 60-110 MB.
 data/
+
+# Pezzi del modello (copie divise in parti), ovunque si trovino
+modello_pezzo_*
+
+# File .joblib: si caricano solo modello.joblib (circa 40 MB) e vettorizzatore.joblib.
+# Git non sa escludere i file in base alla dimensione: se un nuovo .joblib
+# supera i 50 MB, aggiungere qui il suo nome prima del commit.
 
 # File temporanei
 .ipynb_checkpoints/
