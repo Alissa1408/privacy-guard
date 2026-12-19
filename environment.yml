@@ -1,12 +1,20 @@
+# Ambiente conda del progetto, con le versioni esatte usate per allenare il modello.
+# Si crea con:   conda env create -f environment.yml
+# Si attiva con: conda activate privacy-guard
+# scikit-learn deve restare 1.9.1: modello.joblib è stato salvato con questa versione.
 name: privacy-guard
 channels:
   - defaults
 dependencies:
-  - python=3.11
-  - pandas
-  - scikit-learn
-  - matplotlib
-  - jupyter
-  - pip
+  - python=3.11.18
+  - pandas=3.1.0
+  - numpy=2.4.6
+  - scipy=1.17.1
+  - scikit-learn=1.9.1
+  - joblib=1.6.0
+  - matplotlib=3.11.2
+  - jupyter=1.1.1
+  - notebook=7.6.3
+  - pip=26.2.2
   - pip:
-      - streamlit
+      - streamlit==1.68.0

@@ -26,29 +26,36 @@ Per usare solo l'app il dataset non serve, perché il modello già addestrato è
 
 ## Come riprodurre il progetto
 
-Serve conda (per esempio Anaconda). Dal terminale:
+Serve conda (per esempio Anaconda). Tutti i comandi si danno dal terminale, nella cartella del progetto.
+
+**1. Scaricare il progetto e creare l'ambiente** (una volta sola). `environment.yml` contiene le versioni esatte dei pacchetti: Python 3.11.18, scikit-learn 1.9.1, pandas 3.1.0, joblib 1.6.0, Streamlit 1.68.0.
 
 ```bash
 git clone https://github.com/Alissa1408/privacy-guard.git
 cd privacy-guard
 conda env create -f environment.yml
+```
+
+**2. Attivare l'ambiente** (ogni volta che si apre un nuovo terminale):
+
+```bash
 conda activate privacy-guard
 ```
 
-Per preparare i dati e addestrare il modello (servono il dataset e circa due minuti):
+**3. Ricreare il modello** (facoltativo: `modello.joblib` e `vettorizzatore.joblib` sono già nel repository). Serve il dataset nella cartella `data/` (vedi sopra) e ci vogliono circa due minuti:
 
 ```bash
 python dati.py
 python modelli.py
 ```
 
-Per avviare l'app:
+**4. Avviare l'app**, che si apre nel browser all'indirizzo <http://localhost:8501>:
 
 ```bash
 streamlit run app.py
 ```
 
-Il modello salvato è stato creato con scikit-learn 1.9.1. Con un'altra versione di scikit-learn potrebbe non caricarsi: in quel caso basta rieseguire `dati.py` e `modelli.py`.
+Il modello salvato è stato creato con scikit-learn 1.9.1, la versione dell'ambiente. Con un'altra versione potrebbe non caricarsi: per questo è importante attivare l'ambiente `privacy-guard` prima di avviare l'app. In alternativa basta rieseguire `dati.py` e `modelli.py`.
 
 ### File
 
