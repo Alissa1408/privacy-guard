@@ -76,7 +76,8 @@ Il modello salvato è stato creato con scikit-learn 1.9.1, la versione dell'ambi
 | `modelli.py` | 3 | addestra la rete neurale e misura i risultati |
 | `perceptron.py` | 3b | addestra il Perceptron sugli stessi dati, per confrontarlo con la rete neurale |
 | `prove_mlp.py` | 3c | prove sull'MLP cambiando neuroni, epoche e batch, una cosa alla volta |
-| `errori_mlp.py` | 3d | matrice di confusione dell'MLP: dove sbaglia |
+| `errori_mlp.py` | 3d | matrice di confusione dell'MLP (dove sbaglia) e curva della loss per epoca |
+| `curva_loss.png` | | grafico della loss dell'MLP per epoca, creato da `errori_mlp.py` |
 | `valuta_regole.py` | 2b | misura le regole sulle stesse frasi di test dei modelli |
 | `app.py` | 4 | app Streamlit: testo incollato o file (.txt, .docx, .pdf), versione anonima da copiare o scaricare |
 | `modello.joblib` | | rete neurale addestrata |
@@ -124,6 +125,26 @@ Anche le frasi di test contengono nomi presi dalle liste, quindi lo 0,89 sui nom
 
 Con il dataset inglese usato all'inizio, la frase "Domani andiamo al mare con gli amici e poi mangiamo una pizza" dava falsi allarmi su "andiamo", "al" e "mangiamo". Con il dataset italiano non segnala più nessuna parola.
 
+### Confronto tra regole, Perceptron e MLP
+
+Tutti e tre i metodi sono misurati sulle stesse 1.200 frasi di test (F1 per categoria). Le regole sono misurate con `valuta_regole.py`, il Perceptron con `perceptron.py`, l'MLP è quello dell'app (`modelli.py`). Il trattino vuol dire che non c'è una regola per quella categoria.
+
+| Categoria | Regole | Perceptron | MLP |
+|---|---:|---:|---:|
+| NOME | – | 0,79 | 0,89 |
+| EMAIL | 1,00 | 0,98 | 1,00 |
+| TELEFONO | 0,54 | 0,34 | 0,46 |
+| INDIRIZZO | 0,00 | 0,75 | 0,80 |
+| DATA | – | 0,79 | 0,83 |
+| CODICE | 0,00 | 0,77 | 0,79 |
+| WEB | – | 0,93 | 0,95 |
+
+- **Le regole** sono perfette sulle email e sono le migliori sui telefoni, ma prendono 0 su codici e indirizzi. Il motivo è il dataset: le frasi sono in italiano, ma molti dati sono in formato straniero (indirizzi come "Princess Street", numeri di previdenza sociale americani, IBAN non italiani), mentre le nostre regole cercano il codice fiscale, l'IBAN e gli indirizzi italiani. Quando una regola trova qualcosa, però, ha quasi sempre ragione (precisione 0,91 sui telefoni).
+- **Il Perceptron** ha un solo strato e separa le categorie con confini dritti: va bene dove una parola basta a capire la categoria (email, web), peggio sui telefoni.
+- **L'MLP**, con uno strato nascosto di 20 neuroni, è il migliore su quasi tutte le categorie.
+
+Dalla matrice di confusione di `errori_mlp.py` (MLP con batch 50): le email sono giuste 103 su 103; i nomi sono giusti 803 su 906, ma 77 vengono presi per parole normali e quindi non verrebbero nascosti; i telefoni sono giusti solo 165 su 362, e 78 vengono scambiati per codici, perché per il modello una fila di cifre somiglia a un'altra. La curva della loss (`curva_loss.png`) scende molto nelle prime tre epoche e poi resta quasi piatta: per questo 20 epoche non migliorano il risultato rispetto a 10.
+
 ## Limiti
 
 - Il dataset è sintetico. Le liste di nomi italiani aiutano, ma i cognomi che sono anche parole comuni sfuggono ancora: in "Ho parlato con Chiara Gallo e con Davide Neri" il modello segnala i nomi ma non "Gallo" e "Neri".
@@ -168,3 +189,17 @@ Il dataset AI4Privacy non è nostro e non è coperto dalla licenza MIT. Ha una l
 ## Uso dell'AI
 
 Per scrivere e capire il codice abbiamo usato come assistente solo Claude di Anthropic (modello Claude Opus 5.5).
+
+## Bibliografia
+
+Ai4Privacy (2023) *Ai4Privacy PII200k Dataset (pii-masking-200k)*. Hugging Face. doi:10.57967/hf/1532. Disponibile su: https://huggingface.co/datasets/ai4privacy/pii-masking-200k (Consultato: 20 dicembre 2026).
+
+Keskar, N.S., Mudigere, D., Nocedal, J., Smelyanskiy, M. e Tang, P.T.P. (2016) 'On Large-Batch Training for Deep Learning: Generalization Gap and Sharp Minima', *arXiv preprint* arXiv:1609.04836. Disponibile su: https://arxiv.org/abs/1609.04836 (Consultato: 20 dicembre 2026).
+
+Masters, D. e Luschi, C. (2018) 'Revisiting Small Batch Training for Deep Neural Networks', *arXiv preprint* arXiv:1804.07612. Disponibile su: https://arxiv.org/abs/1804.07612 (Consultato: 20 dicembre 2026).
+
+Pedregosa, F., Varoquaux, G., Gramfort, A. et al. (2011) 'Scikit-learn: Machine Learning in Python', *Journal of Machine Learning Research*, 12(85), pp. 2825–2830. Disponibile su: https://jmlr.org/papers/v12/pedregosa11a.html (Consultato: 20 dicembre 2026).
+
+Rosenblatt, F. (1958) 'The perceptron: a probabilistic model for information storage and organization in the brain', *Psychological Review*, 65(6), pp. 386–408. doi:10.1037/h0042519.
+
+Rumelhart, D.E., Hinton, G.E. e Williams, R.J. (1986) 'Learning representations by back-propagating errors', *Nature*, 323, pp. 533–536. doi:10.1038/323533a0.

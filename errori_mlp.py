@@ -2,6 +2,7 @@
 # Si esegue con:  python errori_mlp.py  (dopo python dati.py)
 
 import joblib
+import matplotlib.pyplot as plt   # per disegnare grafici
 import pandas as pd
 from sklearn.neural_network import MLPClassifier
 
@@ -20,3 +21,13 @@ previsti = modello.predict(X_test)
 # Es. riga TELEFONO, colonna O = telefoni che il modello ha lasciato passare come parole normali.
 print(pd.crosstab(pd.Series(list(y_test), name="vera"),
                   pd.Series(list(previsti), name="data dal modello")))
+
+# Curva della loss: quanto sbaglia il modello sui dati di allenamento, epoca dopo epoca.
+# scikit-learn la salva da solo in modello.loss_curve_ (un numero per ogni epoca).
+# Se la curva scende e poi si appiattisce, altre epoche servirebbero a poco.
+plt.plot(range(1, len(modello.loss_curve_) + 1), modello.loss_curve_, marker="o")
+plt.xlabel("epoca")
+plt.ylabel("loss (errore sui dati di allenamento)")
+plt.title("MLP: loss per epoca")
+plt.savefig("curva_loss.png")
+print("Salvato curva_loss.png")
