@@ -19,36 +19,30 @@ CITTA = ["Torino", "Milano", "Roma", "Napoli", "Genova", "Bologna", "Firenze", "
 IN_CITTA = r"(?:(?<=\ba\s)|(?<=\bin\s))(?-i:" + "|".join(CITTA) + r")\b"
 
 # Telefono.
-# (?<!\d) e (?!\d) vogliono dire "nessuna cifra subito prima / subito dopo":
-# così non prendiamo un pezzo di un numero più lungo (un codice d'ordine, un IBAN...).
-# È lo stesso lavoro di \b, ma \b non funziona davanti a "+39".
-# Prefisso internazionale facoltativo: "+39" o "0039", eventualmente seguito da uno spazio.
-PREFISSO = r"(?:(?:\+|00)39\s?)?"
-# Cellulare: 3 + altre 9 cifre. Tra una cifra e l'altra può esserci UN separatore
-# (spazio, punto o trattino): vanno bene "3339876543", "333 9876543", "333-987-6543", "333.987.6543".
-CELLULARE = r"(?<!\d)" + PREFISSO + r"3\d{2}(?:[\s.-]?\d){7}(?!\d)"
-# Fisso: inizia con 0. Un numero che inizia con 0 da solo potrebbe essere qualsiasi cosa,
-# quindi lo prendiamo solo se:
-# 1) è scritto a pezzi, prefisso + separatore + resto ("02 12345678", "011/1234567", "06 1234 5678");
-FISSO_A_PEZZI = r"(?<!\d)" + PREFISSO + r"0\d{1,3}[\s./-]\d{3,4}[\s.-]?\d{2,4}(?!\d)"
-# 2) ha davanti "tel", "tel.", "telefono" o "al" ("chiamami al 0212345678").
-#    Come per le città, (?<=...) guarda la parola prima senza includerla nel dato.
-FISSO_DOPO_PAROLA = (
-    r"(?:(?<=\btel\s)|(?<=\btel\.\s)|(?<=\btelefono\s)|(?<=\bal\s))"
-    r"0\d{5,10}(?!\d)"
-)
-TELEFONO = CELLULARE + "|" + FISSO_A_PEZZI + "|" + FISSO_DOPO_PAROLA
+# Due "pezzi" che useremo spesso, con un nome per leggerli meglio:
+# NO_CIFRA_PRIMA e NO_CIFRA_DOPO vogliono dire "nessuna cifra subito prima / subito dopo".
+# Così non prendiamo un pezzo di un numero più lungo (un codice d'ordine, un IBAN...).
+NO_CIFRA_PRIMA = r"(?<!\d)"
+NO_CIFRA_DOPO = r"(?!\d)"
+# Prefisso facoltativo: "+39" o "0039", eventualmente seguito da uno spazio. Il "?" finale = facoltativo.
+PREFISSO = r"((\+|00)39 ?)?"
+# Separatore facoltativo tra i gruppi di cifre: uno spazio, un punto o un trattino.
+SEP = r"[ .-]?"
+# Cellulare: 3 cifre che iniziano con 3, poi 3 cifre, poi 4 cifre (10 cifre in tutto).
+# Vanno bene "3339876543", "333 9876543", "333-987-6543", "333.987.6543".
+CELLULARE = NO_CIFRA_PRIMA + PREFISSO + r"3\d\d" + SEP + r"\d{3}" + SEP + r"\d{4}" + NO_CIFRA_DOPO
+# Fisso: inizia con 0. Lo prendiamo solo se è scritto a pezzi ("02 12345678", "011/1234567"),
+# perché un numero attaccato che inizia con 0 potrebbe essere qualsiasi cosa.
+FISSO = NO_CIFRA_PRIMA + PREFISSO + r"0\d{1,3}[ ./-]\d{3,4}" + SEP + r"\d{2,4}" + NO_CIFRA_DOPO
+TELEFONO = CELLULARE + "|" + FISSO
 
-# Codice fiscale: 6 lettere (cognome e nome), anno, mese, giorno, comune, lettera di controllo.
-# Omocodia: se due persone avrebbero lo stesso codice, alcune cifre diventano lettere
-# (0=L, 1=M, 2=N, 3=P, 4=Q, 5=R, 6=S, 7=T, 8=U, 9=V). Per questo dove ci aspettiamo
-# una cifra accettiamo anche una di queste lettere.
-CIFRA = r"[0-9LMNPQRSTUV]"
-CODICE_FISCALE = r"\b[A-Z]{6}" + CIFRA + r"{2}[A-Z]" + CIFRA + r"{2}[A-Z]" + CIFRA + r"{3}[A-Z]\b"
-# IBAN italiano: IT + 2 cifre + 1 lettera + 10 cifre + 12 lettere o cifre (27 caratteri in tutto).
-# Si può scrivere attaccato o a gruppi di 4 ("IT60 X054 2811 1010 0000 0123 456"):
-# \s? davanti a un carattere vuol dire "eventualmente uno spazio prima".
-IBAN = r"\bIT\d{2}\s?[A-Z](?:\s?\d){10}(?:\s?[0-9A-Z]){12}\b"
+# Codice fiscale: 6 lettere (cognome e nome), 2 cifre (anno), 1 lettera (mese),
+# 2 cifre (giorno), 1 lettera + 3 cifre (comune), 1 lettera di controllo. Es. RSSMRA85T10A562S.
+CODICE_FISCALE = r"\b[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]\b"
+# IBAN italiano: IT + 2 cifre, poi 5 gruppi da 4 caratteri, poi 3 caratteri (27 in tutto).
+# Tra un gruppo e l'altro lo spazio è facoltativo, così va bene sia attaccato
+# sia scritto a gruppi ("IT60 X054 2811 1010 0000 0123 456").
+IBAN = r"\bIT\d{2}( ?[0-9A-Z]{4}){5} ?[0-9A-Z]{3}\b"
 
 # Ogni regola è un'espressione regolare con la categoria che le dà.
 REGOLE = {
