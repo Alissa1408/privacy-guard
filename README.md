@@ -47,6 +47,7 @@ conda activate privacy-guard
 ```bash
 python dati.py
 python modelli.py
+python perceptron.py   # facoltativo: il Perceptron, per il confronto
 ```
 
 **4. Avviare l'app**, che si apre nel browser all'indirizzo <http://localhost:8501>:
@@ -73,6 +74,10 @@ Il modello salvato è stato creato con scikit-learn 1.9.1, la versione dell'ambi
 | `dati.py` | 1 | legge il dataset, divide le frasi in parole, trasforma le parole in numeri |
 | `regole.py` | 2 | espressioni regolari per email, cellulare italiano, codice fiscale, IBAN e indirizzi |
 | `modelli.py` | 3 | addestra la rete neurale e misura i risultati |
+| `perceptron.py` | 3b | addestra il Perceptron sugli stessi dati, per confrontarlo con la rete neurale |
+| `prove_mlp.py` | 3c | prove sull'MLP cambiando neuroni, epoche e batch, una cosa alla volta |
+| `errori_mlp.py` | 3d | matrice di confusione dell'MLP: dove sbaglia |
+| `valuta_regole.py` | 2b | misura le regole sulle stesse frasi di test dei modelli |
 | `app.py` | 4 | app Streamlit: testo incollato o file (.txt, .docx, .pdf), versione anonima da copiare o scaricare |
 | `modello.joblib` | | rete neurale addestrata |
 | `vettorizzatore.joblib` | | trasforma le caratteristiche delle parole in numeri |
