@@ -47,6 +47,7 @@ conda activate privacy-guard
 ```bash
 python dati.py
 python modelli.py
+python perceptron.py   # facoltativo: il Perceptron, per il confronto
 ```
 
 **4. Avviare l'app**, che si apre nel browser all'indirizzo <http://localhost:8501>:
@@ -71,8 +72,12 @@ Il modello salvato è stato creato con scikit-learn 1.9.1, la versione dell'ambi
 | File | Passo | Contenuto |
 |---|---|---|
 | `dati.py` | 1 | legge il dataset, divide le frasi in parole, trasforma le parole in numeri |
-| `regole.py` | 2 | espressioni regolari per email, cellulare italiano, codice fiscale, IBAN e indirizzi |
+| `regole.py` | 2 | espressioni regolari per email, telefoni italiani (cellulari e fissi), codice fiscale, IBAN e indirizzi |
 | `modelli.py` | 3 | addestra la rete neurale e misura i risultati |
+| `perceptron.py` | 3b | addestra il Perceptron sugli stessi dati, per confrontarlo con la rete neurale |
+| `prove_mlp.py` | 3c | prove sull'MLP cambiando neuroni, epoche e batch, una cosa alla volta |
+| `errori_mlp.py` | 3d | matrice di confusione dell'MLP: dove sbaglia |
+| `valuta_regole.py` | 2b | misura le regole sulle stesse frasi di test dei modelli |
 | `app.py` | 4 | app Streamlit: testo incollato o file (.txt, .docx, .pdf), versione anonima da copiare o scaricare |
 | `modello.joblib` | | rete neurale addestrata |
 | `vettorizzatore.joblib` | | trasforma le caratteristiche delle parole in numeri |
@@ -122,7 +127,7 @@ Con il dataset inglese usato all'inizio, la frase "Domani andiamo al mare con gl
 - Qualche errore strano sulla punteggiatura: in una frase che finisce con una data ("entro il 15/03/2025.") il punto finale viene segnato come `[DATI_WEB_1]`.
 - La soglia è un compromesso. Alzandola diminuiscono i falsi allarmi, ma sfuggono più dati veri.
 - Dai PDF fatti di immagini (per esempio documenti scansionati) l'app non riesce a leggere il testo, perché non fa il riconoscimento dei caratteri (OCR): in quel caso mostra un avviso. Nei file Word legge solo i paragrafi, non il testo dentro tabelle, intestazioni e piè di pagina. I file `.txt` devono essere in codifica UTF-8.
-- Le regole per telefono, codice fiscale e IBAN coprono solo i formati italiani e non riconoscono, per esempio, un IBAN scritto con gli spazi.
+- Le regole per telefono, codice fiscale e IBAN coprono solo i formati italiani. Il carattere di controllo del codice fiscale non viene verificato, e un numero fisso scritto tutto attaccato viene riconosciuto solo se preceduto da "tel", "telefono" o "al".
 
 Privacy Guard aiuta a controllare un testo, ma non garantisce che sia privo di dati personali.
 
