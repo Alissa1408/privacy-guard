@@ -66,6 +66,9 @@ Il modello salvato è stato creato con scikit-learn 1.9.1, la versione dell'ambi
 | `regole.py` | 2 | espressioni regolari per email, cellulare italiano, codice fiscale, IBAN e indirizzi |
 | `modelli.py` | 3 | addestra la rete neurale e misura i risultati |
 | `perceptron.py` | 3b | addestra il Perceptron sugli stessi dati, per confrontarlo con la rete neurale |
+| `prove_mlp.py` | 3c | prove sull'MLP cambiando neuroni, epoche e batch, una cosa alla volta |
+| `errori_mlp.py` | 3d | matrice di confusione dell'MLP: dove sbaglia |
+| `valuta_regole.py` | 2b | misura le regole sulle stesse frasi di test dei modelli |
 | `app.py` | 4 | app Streamlit |
 | `modello.joblib` | | rete neurale addestrata |
 | `vettorizzatore.joblib` | | trasforma le caratteristiche delle parole in numeri |
