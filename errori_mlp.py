@@ -7,8 +7,8 @@ from sklearn.neural_network import MLPClassifier
 
 X_train, X_test, y_train, y_test = joblib.load("data/dati_pronti.joblib")
 
-# Le impostazioni migliori trovate con prove_mlp.py.
-NEURONI, EPOCHE, BATCH = 20, 10, 200
+# Le impostazioni migliori trovate con prove_mlp.py (F1 medio 0,852: la migliore delle 7 prove).
+NEURONI, EPOCHE, BATCH = 20, 10, 50
 
 modello = MLPClassifier(hidden_layer_sizes=(NEURONI,), max_iter=EPOCHE,
                         batch_size=BATCH, random_state=42)
