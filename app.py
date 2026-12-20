@@ -80,6 +80,25 @@ def carica_modello():
     return joblib.load("modello.joblib"), joblib.load("vettorizzatore.joblib")
 
 
+@st.cache_resource
+def carica_perceptron():
+    return joblib.load("perceptron.joblib")
+
+
+def trova_con_perceptron(testo):
+    # Come trova_con_modello, ma con il Perceptron. Il Perceptron non dà probabilità,
+    # quindi niente soglia: per ogni parola dice direttamente la categoria.
+    _, vettorizzatore = carica_modello()
+    parole = dividi_in_parole(testo)
+    if not parole:
+        return []
+    solo_parole = [p for p, _, _ in parole]
+    indizi = [caratteristiche(solo_parole, i) for i in range(len(solo_parole))]
+    categorie = carica_perceptron().predict(vettorizzatore.transform(indizi))
+    # Teniamo solo le parole a cui il Perceptron NON ha dato "O" (parola normale).
+    return [(inizio, fine, str(c)) for (_, inizio, fine), c in zip(parole, categorie) if c != "O"]
+
+
 def trova_con_modello(testo, soglia):
     # Restituisce i dati trovati dal modello come (inizio, fine, categoria).
     modello, vettorizzatore = carica_modello()
@@ -236,7 +255,10 @@ st.info("Usala prima di chiedere a ChatGPT di correggere, riassumere, tradurre o
 
 with st.sidebar:
     st.header("Impostazioni")
-    # Qui Sofia aggiunge il menu "Regole / Perceptron / MLP".
+    # Menu per confrontare i metodi sulla stessa frase. Il primo è quello normale dell'app.
+    metodo = st.radio("Metodo", ["Regole + MLP", "Solo regole", "Solo Perceptron", "Solo MLP"],
+                      help="Regole + MLP è quello consigliato. Gli altri servono per vedere "
+                           "cosa trova ogni metodo da solo.")
     soglia = st.slider("Soglia del modello", 0.5, 0.99, 0.5,
                        help="Più è alta, meno parole vengono segnalate: meno falsi allarmi, ma più dati sfuggono.")
     st.subheader("Categorie")
@@ -271,11 +293,20 @@ testo = st.text_area("Il tuo testo", value=testo_iniziale, height=130,
 if st.button("Controlla", type="primary") and testo.strip():
     # 1) modello e regole cercano i dati; 2) le regole hanno la precedenza;
     # 3) i nomi vecchi diventano nuovi; 4) uniamo i pezzi vicini della stessa categoria.
-    trovati = precedenza_alle_regole(trova_con_modello(testo, soglia), trova_con_regole(testo))
+    #    Con il menu "Metodo" si può usare anche un metodo solo, per confrontarli.
+    if metodo == "Solo regole":
+        trovati = trova_con_regole(testo)
+    elif metodo == "Solo Perceptron":
+        trovati = trova_con_perceptron(testo)
+    elif metodo == "Solo MLP":
+        trovati = trova_con_modello(testo, soglia)
+    else:
+        trovati = precedenza_alle_regole(trova_con_modello(testo, soglia), trova_con_regole(testo))
     dati = numera(testo, unisci(testo, nomi_nuovi(trovati)))  # 5) numeriamo le etichette
     # Salviamo tutto in session_state, la "memoria" dell'app che resta tra un clic e l'altro:
     st.session_state["testo_controllato"] = testo      # il testo che abbiamo controllato
     st.session_state["soglia_controllata"] = soglia    # con quale soglia
+    st.session_state["metodo_controllato"] = metodo    # con quale metodo
     st.session_state["dati_numerati"] = dati           # (inizio, fine, categoria, etichetta)
     # etichetta -> dato vero, per la sezione "Rimetti i dati veri"
     st.session_state["mappa"] = {etichetta: testo[inizio:fine] for inizio, fine, _, etichetta in dati}
@@ -283,11 +314,12 @@ if st.button("Controlla", type="primary") and testo.strip():
     st.session_state["esempio"] = scelta if testo == ESEMPI.get(scelta) else None
 
 # I risultati valgono solo se il testo (e la soglia) sono ancora quelli controllati.
-# Se cambi esempio, modifichi il testo o sposti la soglia, i vecchi risultati
+# Se cambi esempio, modifichi il testo, sposti la soglia o cambi metodo, i vecchi risultati
 # spariscono finché non premi di nuovo Controlla.
 controllato = (testo.strip() != ""
                and testo == st.session_state.get("testo_controllato")
-               and soglia == st.session_state.get("soglia_controllata"))
+               and soglia == st.session_state.get("soglia_controllata")
+               and metodo == st.session_state.get("metodo_controllato"))
 
 if controllato:
     dati = st.session_state["dati_numerati"]
