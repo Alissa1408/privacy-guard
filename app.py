@@ -5,6 +5,8 @@ import re
 
 import joblib
 import streamlit as st
+from docx import Document      # libreria python-docx, per leggere i file Word
+from pypdf import PdfReader    # libreria pypdf, per leggere i PDF
 
 from dati import caratteristiche, dividi_in_parole
 from regole import trova_con_regole
@@ -187,6 +189,29 @@ def rimetti_dati(risposta, mappa):
     return testo, sconosciute
 
 
+def leggi_file(file):
+    # Restituisce il testo del file caricato, oppure None se non si riesce a leggerlo.
+    # file.name è il nome del file (es. "contratto.pdf"), file.getvalue() il suo contenuto.
+    nome = file.name.lower()
+    try:
+        if nome.endswith(".txt"):
+            # Un .txt sono solo byte: decode li trasforma in testo (codifica UTF-8).
+            return file.getvalue().decode("utf-8")
+        if nome.endswith(".docx"):
+            # Un file Word è fatto di paragrafi: li uniamo andando a capo dopo ognuno.
+            documento = Document(file)
+            return "\n".join(paragrafo.text for paragrafo in documento.paragraphs)
+        if nome.endswith(".pdf"):
+            # Prendiamo il testo pagina per pagina. extract_text() dà "" (o None)
+            # quando la pagina è un'immagine, per esempio un documento scansionato.
+            pdf = PdfReader(file)
+            return "\n".join(pagina.extract_text() or "" for pagina in pdf.pages)
+    except Exception:
+        # File rovinato, protetto da password o non in UTF-8: non lo leggiamo.
+        return None
+    return None
+
+
 def incolla_risposta_esempio():
     # Viene chiamata dal pulsante "Prova con una risposta di esempio dell'AI": mette
     # la finta risposta dell'esempio controllato nell'area della risposta,
@@ -205,7 +230,7 @@ st.caption("Controlla il testo prima di incollarlo in ChatGPT o in un'altra AI: 
 # "\n\n" va a capo; le righe che iniziano con "1." diventano un elenco numerato.
 st.info("Usala prima di chiedere a ChatGPT di correggere, riassumere, tradurre o rispondere "
         "a un testo con dati personali.\n\n"
-        "1. Incolla il testo e premi **Controlla**.\n"
+        "1. Incolla il testo (o carica un file) e premi **Controlla**.\n"
         "2. Copia la versione anonima e mandala all'AI.\n"
         "3. Incolla la risposta dell'AI in **Rimetti i dati veri** per riavere nomi e numeri originali.")
 
@@ -222,7 +247,25 @@ with st.sidebar:
                     f'<small style="color:gray">{SPIEGAZIONI[nome]}</small>', unsafe_allow_html=True)
 
 scelta = st.pills("Prova un esempio", list(ESEMPI))
-testo = st.text_area("Il tuo testo", value=ESEMPI.get(scelta, ""), height=130,
+file = st.file_uploader("Oppure carica un file", type=["txt", "docx", "pdf"])
+
+# Cosa mettiamo nella casella di testo: il testo del file, se ne hai caricato uno,
+# altrimenti l'esempio scelto (o niente).
+testo_iniziale = ESEMPI.get(scelta, "")
+if file is not None:
+    testo_file = leggi_file(file)
+    if testo_file is None:
+        st.warning("Non riesco a leggere questo file. Controlla che non sia rovinato o protetto "
+                   "da password; per un .txt, salvalo con codifica UTF-8.")
+    elif not testo_file.strip():
+        st.warning("Nel file non c'è testo da controllare. Forse è vuoto, oppure è un PDF fatto "
+                   "di immagini (per esempio un documento scansionato): in quel caso copia il testo a mano.")
+    else:
+        testo_iniziale = testo_file
+        st.caption("Il testo del file è nella casella qui sotto: controllalo e premi Controlla. "
+                   "Per tornare agli esempi, togli il file con la X.")
+
+testo = st.text_area("Il tuo testo", value=testo_iniziale, height=130,
                      placeholder="Incolla qui il testo che vuoi mandare all'AI...")
 # st.button restituisce True solo nel giro in cui l'hai appena cliccato.
 if st.button("Controlla", type="primary") and testo.strip():
@@ -260,8 +303,12 @@ if controllato:
             st.markdown(sostituisci(testo, dati, colorato=True), unsafe_allow_html=True)
     with destra:
         st.subheader("Testo da inviare all'AI")
-        st.code(sostituisci(testo, dati, colorato=False), language=None, wrap_lines=True)
+        anonimo = sostituisci(testo, dati, colorato=False)
+        st.code(anonimo, language=None, wrap_lines=True)
         st.caption("Con l'icona in alto a destra nel riquadro copi il testo.")
+        # Salva il testo anonimo in un file .txt nella cartella Download.
+        st.download_button("Scarica la versione anonima", anonimo,
+                           file_name="testo_anonimo.txt", mime="text/plain")
 elif testo.strip():
     st.caption("Premi Controlla per vedere i dati trovati e la versione anonima.")
 

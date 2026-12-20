@@ -18,3 +18,5 @@ dependencies:
   - pip=26.2.2
   - pip:
       - streamlit==1.68.0
+      - python-docx==1.2.0   # legge i file Word (.docx) caricati nell'app
+      - pypdf==7.4.2         # legge i file PDF caricati nell'app

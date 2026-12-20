@@ -28,7 +28,7 @@ Per usare solo l'app il dataset non serve, perché il modello già addestrato è
 
 Serve conda (per esempio Anaconda). Tutti i comandi si danno dal terminale, nella cartella del progetto.
 
-**1. Scaricare il progetto e creare l'ambiente** (una volta sola). `environment.yml` contiene le versioni esatte dei pacchetti: Python 3.11.18, scikit-learn 1.9.1, pandas 3.1.0, joblib 1.6.0, Streamlit 1.68.0.
+**1. Scaricare il progetto e creare l'ambiente** (una volta sola). `environment.yml` contiene le versioni esatte dei pacchetti: Python 3.11.18, scikit-learn 1.9.1, pandas 3.1.0, joblib 1.6.0, Streamlit 1.68.0, python-docx 1.2.0 e pypdf 7.4.2 (per leggere i file Word e PDF).
 
 ```bash
 git clone https://github.com/Alissa1408/privacy-guard.git
@@ -55,6 +55,15 @@ python modelli.py
 streamlit run app.py
 ```
 
+Nell'app si può incollare il testo oppure caricare un file `.txt`, `.docx` o `.pdf`: il testo del file finisce nella casella, dove si può controllare prima di premere **Controlla**. Con il pulsante **Scarica la versione anonima** si salva il testo anonimo in un file `.txt`.
+
+Chi aveva già creato l'ambiente prima di questa funzione può aggiungere le due librerie con:
+
+```bash
+conda activate privacy-guard
+pip install python-docx==1.2.0 pypdf==7.4.2
+```
+
 Il modello salvato è stato creato con scikit-learn 1.9.1, la versione dell'ambiente. Con un'altra versione potrebbe non caricarsi: per questo è importante attivare l'ambiente `privacy-guard` prima di avviare l'app. In alternativa basta rieseguire `dati.py` e `modelli.py`.
 
 ### File
@@ -64,7 +73,7 @@ Il modello salvato è stato creato con scikit-learn 1.9.1, la versione dell'ambi
 | `dati.py` | 1 | legge il dataset, divide le frasi in parole, trasforma le parole in numeri |
 | `regole.py` | 2 | espressioni regolari per email, cellulare italiano, codice fiscale, IBAN e indirizzi |
 | `modelli.py` | 3 | addestra la rete neurale e misura i risultati |
-| `app.py` | 4 | app Streamlit |
+| `app.py` | 4 | app Streamlit: testo incollato o file (.txt, .docx, .pdf), versione anonima da copiare o scaricare |
 | `modello.joblib` | | rete neurale addestrata |
 | `vettorizzatore.joblib` | | trasforma le caratteristiche delle parole in numeri |
 | `.streamlit/config.toml` | | colori dell'app |
@@ -112,6 +121,7 @@ Con il dataset inglese usato all'inizio, la frase "Domani andiamo al mare con gl
 - Gli indirizzi sono coperti da una regola semplice: "via/viale/piazza/corso/largo/vicolo + nome con la maiuscola + numero civico" (per esempio "via Garibaldi 12" o "piazza Duomo 3/A"), più 15 città principali quando seguono "a" o "in". Restano fuori gli indirizzi senza numero civico, altri tipi di strada (per esempio "lungomare" o "strada"), i nomi di via scritti in minuscolo e le città che non sono nella lista, come "a Lecce". Le città della lista vengono segnalate anche quando non indicano dove abita qualcuno, come in "una gita a Roma".
 - Qualche errore strano sulla punteggiatura: in una frase che finisce con una data ("entro il 15/03/2025.") il punto finale viene segnato come `[DATI_WEB_1]`.
 - La soglia è un compromesso. Alzandola diminuiscono i falsi allarmi, ma sfuggono più dati veri.
+- Dai PDF fatti di immagini (per esempio documenti scansionati) l'app non riesce a leggere il testo, perché non fa il riconoscimento dei caratteri (OCR): in quel caso mostra un avviso. Nei file Word legge solo i paragrafi, non il testo dentro tabelle, intestazioni e piè di pagina. I file `.txt` devono essere in codifica UTF-8.
 - Le regole per telefono, codice fiscale e IBAN coprono solo i formati italiani e non riconoscono, per esempio, un IBAN scritto con gli spazi.
 
 Privacy Guard aiuta a controllare un testo, ma non garantisce che sia privo di dati personali.
