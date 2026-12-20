@@ -98,7 +98,7 @@ Il modello salvato è stato creato con scikit-learn 1.9.1, la versione dell'ambi
 
 Al modello affianchiamo delle regole (espressioni regolari) per i dati con un formato fisso. Quando una regola e il modello segnalano la stessa parola, vince la regola: in "a Torino" la regola dice `[INDIRIZZO]` e il modello non può trasformarlo in `[NOME]`.
 
-Nella barra laterale dell'app il menu **Metodo** permette di confrontare i metodi sulla stessa frase: "Regole + MLP" (quello normale), "Solo regole", "Solo Perceptron" e "Solo MLP". Il Perceptron salvato è `perceptron.joblib`. L'MLP dell'app è quello di `modelli.py` (20 neuroni, 10 epoche, batch 200); nelle prove di `prove_mlp.py` (risultati in `risultati_prove_mlp.csv`) il batch 50 dà un F1 medio un po' più alto (0,852 contro 0,838), ma l'allenamento richiede circa 5 volte più tempo.
+Nella barra laterale dell'app il menu **Metodo** permette di confrontare i metodi sulla stessa frase: "Regole + MLP" (quello normale), "Solo regole", "Solo Perceptron" e "Solo MLP". Il Perceptron salvato è `perceptron.joblib`. L'MLP dell'app è quello di `modelli.py` (20 neuroni, 10 epoche, batch 200). Nelle prove di `prove_mlp.py` (risultati in `risultati_prove_mlp.csv`) la prova migliore è stata quella con batch 50: F1 medio 0,852 contro 0,838. Nell'app abbiamo comunque lasciato batch 200, per scelta: la differenza è piccola, mentre l'allenamento con batch 50 richiede circa 5 volte più tempo (521 secondi contro 93).
 
 Nell'app una parola viene segnalata quando la probabilità che *non* sia una parola normale supera una soglia, regolabile da 0,5 a 0,99 (valore iniziale 0,5). Le parole vicine con la stessa categoria diventano un'unica etichetta: "Giulia Bianchi" diventa un solo `[NOME_1]`.
 
