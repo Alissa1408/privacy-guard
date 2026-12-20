@@ -137,9 +137,17 @@ Privacy Guard aiuta a controllare un testo, ma non garantisce che sia privo di d
 
 ## Licenza
 
-Il codice è distribuito con licenza MIT (vedi [LICENSE](LICENSE)). L'abbiamo scelta perché è permissiva: chiunque può riusare e modificare il progetto, a patto di mantenere la nota di copyright con gli autori.
+Usiamo la **licenza MIT** (testo completo in [LICENSE](LICENSE)), © 2026 Alissa Di Lorenzo e Sofia Verruso.
 
-Il dataset AI4Privacy non è coperto da questa licenza e segue le condizioni dei suoi autori.
+In parole semplici, chiunque può usare, copiare, modificare e distribuire il codice, anche per scopi commerciali, a una sola condizione: mantenere la nota di copyright con i nostri nomi. Il codice è fornito "così com'è", senza garanzie.
+
+L'abbiamo scelta per tre motivi:
+
+- Privacy Guard è uno strumento per proteggere i dati personali, quindi vogliamo che chiunque, aziende comprese, possa usarlo e migliorarlo liberamente;
+- è la licenza open source più semplice e più diffusa, molto usata anche per i progetti universitari;
+- chiede solo di citare gli autori, senza altri obblighi.
+
+Il dataset AI4Privacy non è nostro e non è coperto dalla licenza MIT. Ha una licenza propria dei suoi autori (© 2023 Ai4Privacy): l'uso non commerciale e da parte di singole persone è gratuito, mentre le aziende con più di 3 dipendenti che lo usano per scopi commerciali devono chiedere una licenza a pagamento. Le condizioni complete sono [sulla pagina del dataset](https://huggingface.co/datasets/ai4privacy/pii-masking-200k/blob/main/license.md). Per questo il dataset non è nel repository.
 
 ## Uso dell'AI
 
