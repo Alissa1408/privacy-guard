@@ -1,0 +1,26 @@
+id,frase,dati_personali,tipo
+1,"Ciao, sono Giulia Ferrari e il mio numero è 347 123 4567.",Giulia Ferrari = NOME; 347 123 4567 = TELEFONO,facile
+2,Scrivimi a giulia.ferrari@example.com per i documenti.,giulia.ferrari@example.com = EMAIL,facile
+3,Il mio codice fiscale è FRRGLI90A41F205X.,FRRGLI90A41F205X = CODICE,facile
+4,Puoi fare il bonifico sull'IBAN IT02 L123 4512 3451 2345 6789 012?,IT02 L123 4512 3451 2345 6789 012 = CODICE,facile
+5,Per urgenze chiamate lo studio allo 02 8765 4321.,02 8765 4321 = TELEFONO,difficile: telefono fisso
+6,Il dottor Marco Gallo riceve il martedì.,Marco Gallo = NOME,difficile: cognome che è una parola comune
+7,Ho visto un gallo nel cortile della cascina.,(nessuno),nessun dato
+8,La signora Anna Neri abita in v. Roma 5 a Torino.,Anna Neri = NOME; v. Roma 5 = INDIRIZZO; Torino = INDIRIZZO,difficile: cognome comune + via abbreviata
+9,"Abito in piazza Duomo 12, Milano.",piazza Duomo 12 = INDIRIZZO; Milano = INDIRIZZO,difficile: piazza invece di via
+10,La riunione è spostata a giovedì pomeriggio.,(nessuno),nessun dato
+11,"Il preventivo è di 1.250 euro, da pagare entro 30 giorni.",(nessuno),nessun dato: numeri che non sono dati personali
+12,Sono nato il 14/03/1992 a Napoli.,14/03/1992 = DATA; Napoli = INDIRIZZO,difficile: data
+13,Mandami il curriculum a l.bianchi90@example.com oppure chiamami al +39 333 987 6543.,l.bianchi90@example.com = EMAIL; +39 333 987 6543 = TELEFONO,facile
+14,Il codice fiscale di mio figlio è BNCLCU15C10H501K.,BNCLCU15C10H501K = CODICE,facile
+15,"Domani alle 9 c'è la consegna in via Garibaldi 21, Bologna.",via Garibaldi 21 = INDIRIZZO; Bologna = INDIRIZZO,facile
+16,Il nuovo numero dell'ufficio è 06-5551234.,06-5551234 = TELEFONO,difficile: telefono fisso
+17,"Grazie mille per l'aiuto, a presto!",(nessuno),nessun dato
+18,"Paolo Fontana, nato il 2 maggio 1985, abita in corso Vittorio Emanuele 104, Palermo.",Paolo Fontana = NOME; 2 maggio 1985 = DATA; corso Vittorio Emanuele 104 = INDIRIZZO; Palermo = INDIRIZZO,difficile: corso invece di via
+19,"Ho pagato con la carta, mi restano 300 euro sul conto.",(nessuno),nessun dato
+20,"Chiedi a Rosa Bianco, il suo cellulare è 3289876543.",Rosa Bianco = NOME; 3289876543 = TELEFONO,difficile: nome e cognome che sono parole comuni
+21,La password del wifi è scritta sul frigo.,(nessuno),nessun dato
+22,Il treno 9542 parte dal binario 3 alle 14:35.,(nessuno),nessun dato: numeri che non sono dati personali
+23,"Mi chiamo Francesco Neri, codice fiscale NREFNC78M12L219Z, telefono 011 4567890.",Francesco Neri = NOME; NREFNC78M12L219Z = CODICE; 011 4567890 = TELEFONO,difficile: cognome comune + fisso
+24,"Il pacco va consegnato a Lucia Martini, p.zza Garibaldi 3, 20121 Milano.",Lucia Martini = NOME; p.zza Garibaldi 3 = INDIRIZZO; 20121 Milano = INDIRIZZO,difficile: piazza abbreviata + CAP
+25,Ordine n. 458721 confermato il 3 febbraio.,3 febbraio = DATA,difficile: numero d'ordine che non è un dato personale
