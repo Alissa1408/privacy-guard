@@ -80,6 +80,8 @@ Il modello salvato è stato creato con scikit-learn 1.9.1, la versione dell'ambi
 | `valuta_regole.py` | 2b | misura le regole sulle stesse frasi di test dei modelli |
 | `app.py` | 4 | app Streamlit: testo incollato o file (.txt, .docx, .pdf), versione anonima da copiare o scaricare |
 | `modello.joblib` | | rete neurale addestrata |
+| `perceptron.joblib` | | Perceptron addestrato, per il menu Metodo dell'app |
+| `risultati_prove_mlp.csv` | | risultati delle prove di `prove_mlp.py` |
 | `vettorizzatore.joblib` | | trasforma le caratteristiche delle parole in numeri |
 | `.streamlit/config.toml` | | colori dell'app |
 | `environment.yml` | | ambiente conda |
@@ -95,6 +97,8 @@ Il modello salvato è stato creato con scikit-learn 1.9.1, la versione dell'ambi
 7. **Modello.** Addestriamo una rete neurale (`MLPClassifier`) con 20 neuroni e 10 epoche, che per ogni parola sceglie una delle 8 classi (le 7 categorie più `O`).
 
 Al modello affianchiamo delle regole (espressioni regolari) per i dati con un formato fisso. Quando una regola e il modello segnalano la stessa parola, vince la regola: in "a Torino" la regola dice `[INDIRIZZO]` e il modello non può trasformarlo in `[NOME]`.
+
+Nella barra laterale dell'app il menu **Metodo** permette di confrontare i metodi sulla stessa frase: "Regole + MLP" (quello normale), "Solo regole", "Solo Perceptron" e "Solo MLP". Il Perceptron salvato è `perceptron.joblib`. L'MLP dell'app è quello di `modelli.py` (20 neuroni, 10 epoche, batch 200); nelle prove di `prove_mlp.py` (risultati in `risultati_prove_mlp.csv`) il batch 50 dà un F1 medio un po' più alto (0,852 contro 0,838), ma l'allenamento richiede circa 5 volte più tempo.
 
 Nell'app una parola viene segnalata quando la probabilità che *non* sia una parola normale supera una soglia, regolabile da 0,5 a 0,99 (valore iniziale 0,5). Le parole vicine con la stessa categoria diventano un'unica etichetta: "Giulia Bianchi" diventa un solo `[NOME_1]`.
 
@@ -127,7 +131,7 @@ Con il dataset inglese usato all'inizio, la frase "Domani andiamo al mare con gl
 - Qualche errore strano sulla punteggiatura: in una frase che finisce con una data ("entro il 15/03/2025.") il punto finale viene segnato come `[DATI_WEB_1]`.
 - La soglia è un compromesso. Alzandola diminuiscono i falsi allarmi, ma sfuggono più dati veri.
 - Dai PDF fatti di immagini (per esempio documenti scansionati) l'app non riesce a leggere il testo, perché non fa il riconoscimento dei caratteri (OCR): in quel caso mostra un avviso. Nei file Word legge solo i paragrafi, non il testo dentro tabelle, intestazioni e piè di pagina. I file `.txt` devono essere in codifica UTF-8.
-- Le regole per telefono, codice fiscale e IBAN coprono solo i formati italiani. Il carattere di controllo del codice fiscale non viene verificato, e un numero fisso scritto tutto attaccato viene riconosciuto solo se preceduto da "tel", "telefono" o "al".
+- Le regole per telefono, codice fiscale e IBAN coprono solo i formati italiani. Per tenerle semplici da spiegare non riconoscono il numero fisso scritto tutto attaccato ("0212345678") né il codice fiscale "omocodico" (con alcune cifre trasformate in lettere), e non verificano il carattere di controllo del codice fiscale.
 
 Privacy Guard aiuta a controllare un testo, ma non garantisce che sia privo di dati personali.
 
