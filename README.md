@@ -147,6 +147,22 @@ L'abbiamo scelta per tre motivi:
 - è la licenza open source più semplice e più diffusa, molto usata anche per i progetti universitari;
 - chiede solo di citare gli autori, senza altri obblighi.
 
+Ecco come appare la MIT nel confronto tra le licenze di GitHub mostrato a lezione:
+
+| Caratteristica | MIT |
+|---|---|
+| Tipo | permissiva |
+| Protegge il copyright degli autori | sì |
+| Si può usare in prodotti commerciali | sì |
+| Dà una licenza esplicita sui brevetti | no |
+| Si può usare in progetti a codice chiuso | sì |
+| Progetti famosi che la usano | Angular.js, jQuery, .NET Core, Laravel |
+
+Perché non le altre:
+
+- **GPL, LGPL e AGPL** sono licenze *copyleft*: chi modifica il codice deve ridistribuirlo con la stessa licenza, e (del tutto o in parte) non si può usare in programmi a codice chiuso. Noi invece vogliamo che anche un'azienda possa integrare Privacy Guard nei suoi strumenti interni senza vincoli.
+- **Apache** è permissiva come la MIT, ma in più dà una licenza esplicita sui brevetti. Nel nostro progetto non ci sono brevetti, quindi questa parte non serve e la MIT, più corta, basta.
+
 Il dataset AI4Privacy non è nostro e non è coperto dalla licenza MIT. Ha una licenza propria dei suoi autori (© 2023 Ai4Privacy): l'uso non commerciale e da parte di singole persone è gratuito, mentre le aziende con più di 3 dipendenti che lo usano per scopi commerciali devono chiedere una licenza a pagamento. Le condizioni complete sono [sulla pagina del dataset](https://huggingface.co/datasets/ai4privacy/pii-masking-200k/blob/main/license.md). Per questo il dataset non è nel repository.
 
 ## Uso dell'AI
