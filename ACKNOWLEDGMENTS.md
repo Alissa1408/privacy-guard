@@ -7,7 +7,10 @@
 - `modelli.py`: rete neurale (MLP) usata nell'app.
 - `regole.py`: regole per email, indirizzi (via, piazza... + numero civico) e città.
 - `app.py`: app Streamlit (anonimizzazione, etichette numerate, "Rimetti i dati veri", caricamento di file .txt, .docx e .pdf).
-- README: descrizione del progetto, istruzioni, licenza.
+- Pulizia del repository: tolto il vecchio notebook `privacy_guard.ipynb`, che usava ancora il dataset inglese.
+- `mini_test.py`: script che prova regole, Perceptron, MLP e Regole + MLP sulle frasi del mini test.
+- README: descrizione del progetto, istruzioni, licenza, risultati del mini test.
+- Unione a `main` delle modifiche di tutte e due.
 
 **S.V. (Sofia Verruso)**
 - `regole.py`: regole per telefoni italiani (cellulari e fissi), codice fiscale e IBAN, con i test in `tests/test_regole.py`.
@@ -16,9 +19,20 @@
 - `prove_mlp.py`: prove sull'MLP cambiando neuroni, epoche e batch (`risultati_prove_mlp.csv`).
 - `errori_mlp.py`: matrice di confusione e curva della loss dell'MLP.
 - `app.py`: menu "Metodo" per confrontare regole, Perceptron e MLP.
+- `mini_test/`: le 25 frasi italiane del mini test, con l'etichetta giusta di ogni parola.
 - README: confronto tra i tre metodi e bibliografia.
 
-**Insieme**: scelta del tema, divisione del lavoro, confronto finale tra regole, Perceptron e MLP, mini test con frasi italiane scritte da noi.
+**Insieme**: scelta del tema, divisione del lavoro, confronto finale tra regole, Perceptron e MLP, lettura dei risultati del mini test.
+
+## Come leggere la storia su GitHub
+
+Molti commit su GitHub hanno come autore "Claude": sono modifiche che Claude ha scritto su nostra richiesta (vedi "Uso dell'AI"). Di chi è il lavoro si capisce dal ramo da cui arriva il commit:
+
+- `claude/project-thread-uuogqu` e `claude/project-thread-ijzm8p`: rami di S.V.;
+- `claude/project-thread-w4w5fx`: ramo di A.D.L.;
+- `sofiaverruso-commits-patch-1`: ramo di S.V. (frasi del mini test).
+
+Le unioni a `main` ("Merge pull request") le ha fatte A.D.L.
 
 ## Uso dell'AI
 
