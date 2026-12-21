@@ -8,6 +8,10 @@ Progetto universitario per il corso di Data Mining, di Alissa Di Lorenzo e Sofia
 
 Chi usa un chatbot spesso incolla email, contratti o messaggi senza togliere i dati delle persone citate. Una volta inviato, il testo arriva ai server di un'altra azienda e chi l'ha scritto non ne ha più il controllo. Per un'organizzazione è un problema di governance: bisogna sapere quali dati escono e poterli fermare prima.
 
+**Un caso reale.** Nell'aprile 2023 alcuni ingegneri di Samsung hanno caricato su ChatGPT codice sorgente interno e appunti di riunioni riservate. A maggio l'azienda ha vietato ai dipendenti l'uso degli strumenti di AI generativa pubblici, ma quei dati erano già sui server di un'altra azienda (Bloomberg, 2023; CyberGrant, 2025). È il problema della *shadow AI*: strumenti di AI usati in azienda senza controllo. Privacy Guard prova a fermare i dati prima che escano.
+
+**Il legame con la cybersecurity.** Il tema si collega al Piano di Alta formazione sulla cybersecurity e l'evoluzione dell'AI che l'Università IULM ha proposto agli studenti magistrali per l'a.a. 2026/27, insieme a Cisco e al Museo Nazionale Scienza e Tecnologia "Leonardo da Vinci". Il corso si svolge al Cybersecurity Co-Innovation Center di Cisco, che si trova dentro il museo (Semeraro, 2020).
+
 Privacy Guard fa il controllo sul computer di chi scrive. L'app mostra i dati trovati e una versione anonima del testo, pronta da copiare. È la persona a decidere cosa inviare.
 
 ## Dataset
@@ -225,6 +229,10 @@ Per scrivere e capire il codice abbiamo usato come assistente solo Claude di Ant
 
 Ai4Privacy (2023) *Ai4Privacy PII200k Dataset (pii-masking-200k)*. Hugging Face. doi:10.57967/hf/1532. Disponibile su: https://huggingface.co/datasets/ai4privacy/pii-masking-200k (Consultato: 20 dicembre 2026).
 
+Bloomberg (2023) 'Samsung Bans Staff's AI Use After Spotting ChatGPT Data Leak', *Bloomberg*, 2 maggio. Disponibile su: https://www.bloomberg.com/news/articles/2023-05-02/samsung-bans-chatgpt-and-other-generative-ai-use-by-staff-after-leak (Consultato: 21 dicembre 2026).
+
+CyberGrant (2025) '#2 Cold Case Samsung: il codice riservato finito su ChatGPT', *CyberGrant Blog*, 17 novembre. Disponibile su: https://blog.cybergrant.net/coldcase-samsung-shadow-ai (Consultato: 21 dicembre 2026).
+
 Keskar, N.S., Mudigere, D., Nocedal, J., Smelyanskiy, M. e Tang, P.T.P. (2016) 'On Large-Batch Training for Deep Learning: Generalization Gap and Sharp Minima', *arXiv preprint* arXiv:1609.04836. Disponibile su: https://arxiv.org/abs/1609.04836 (Consultato: 20 dicembre 2026).
 
 Masters, D. e Luschi, C. (2018) 'Revisiting Small Batch Training for Deep Neural Networks', *arXiv preprint* arXiv:1804.07612. Disponibile su: https://arxiv.org/abs/1804.07612 (Consultato: 20 dicembre 2026).
@@ -234,3 +242,5 @@ Pedregosa, F., Varoquaux, G., Gramfort, A. et al. (2011) 'Scikit-learn: Machine 
 Rosenblatt, F. (1958) 'The perceptron: a probabilistic model for information storage and organization in the brain', *Psychological Review*, 65(6), pp. 386–408. doi:10.1037/h0042519.
 
 Rumelhart, D.E., Hinton, G.E. e Williams, R.J. (1986) 'Learning representations by back-propagating errors', *Nature*, 323, pp. 533–536. doi:10.1038/323533a0.
+
+Semeraro, D. (2020) 'Milano, ecco il Cybersecurity Co-Innovation Center di Cisco', *Sky TG24*, 30 gennaio. Disponibile su: https://tg24.sky.it/tecnologia/now/2020/01/30/milano-cybersecurity-co-innovation-center-cisco (Consultato: 21 dicembre 2026).
