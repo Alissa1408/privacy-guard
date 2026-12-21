@@ -10,7 +10,7 @@ Chi usa un chatbot spesso incolla email, contratti o messaggi senza togliere i d
 
 **Un caso reale.** Nell'aprile 2023 alcuni ingegneri di Samsung hanno caricato su ChatGPT codice sorgente interno e appunti di riunioni riservate. A maggio l'azienda ha vietato ai dipendenti l'uso degli strumenti di AI generativa pubblici, ma quei dati erano già sui server di un'altra azienda (Bloomberg, 2023; CyberGrant, 2025). È il problema della *shadow AI*: strumenti di AI usati in azienda senza controllo. Privacy Guard prova a fermare i dati prima che escano.
 
-**Il legame con la cybersecurity.** Il tema si collega al Piano di Alta formazione sulla cybersecurity e l'evoluzione dell'AI che l'Università IULM ha proposto agli studenti magistrali per l'a.a. 2026/27, insieme a Cisco e al Museo Nazionale Scienza e Tecnologia "Leonardo da Vinci". Il corso si svolge al Cybersecurity Co-Innovation Center di Cisco, che si trova dentro il museo (Semeraro, 2020).
+**Il legame con la cybersecurity.** Il tema si collega al Piano di Alta formazione sulla cybersecurity e l'evoluzione dell'AI che l'Università IULM ha organizzato per gli studenti magistrali per l'a.a. 2026/27, insieme a Cisco e al Museo Nazionale Scienza e Tecnologia "Leonardo da Vinci". Il corso si è svolto al Cybersecurity Co-Innovation Center di Cisco, che si trova dentro il museo (Semeraro, 2020). Lo abbiamo frequentato tutte e due, ottenendo il certificato finale di Cisco, e l'idea di Privacy Guard è nata da lì.
 
 Privacy Guard fa il controllo sul computer di chi scrive. L'app mostra i dati trovati e una versione anonima del testo, pronta da copiare. È la persona a decidere cosa inviare.
 
