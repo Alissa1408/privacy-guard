@@ -78,6 +78,8 @@ Il modello salvato è stato creato con scikit-learn 1.9.1, la versione dell'ambi
 | `prove_mlp.py` | 3c | prove sull'MLP cambiando neuroni, epoche e batch, una cosa alla volta |
 | `errori_mlp.py` | 3d | matrice di confusione dell'MLP (dove sbaglia) e curva della loss per epoca |
 | `curva_loss.png` | | grafico della loss dell'MLP per epoca, creato da `errori_mlp.py` |
+| `mini_test.py` | 5 | prova regole, Perceptron, MLP e Regole + MLP sulle 25 frasi del mini test |
+| `mini_test/` | | le 25 frasi scritte da noi e l'etichetta giusta di ogni parola |
 | `valuta_regole.py` | 2b | misura le regole sulle stesse frasi di test dei modelli |
 | `app.py` | 4 | app Streamlit: testo incollato o file (.txt, .docx, .pdf), versione anonima da copiare o scaricare |
 | `modello.joblib` | | rete neurale addestrata |
@@ -145,8 +147,37 @@ Tutti e tre i metodi sono misurati sulle stesse 1.200 frasi di test (F1 per cate
 
 Dalla matrice di confusione di `errori_mlp.py` (MLP con batch 50): le email sono giuste 103 su 103; i nomi sono giusti 803 su 906, ma 77 vengono presi per parole normali e quindi non verrebbero nascosti; i telefoni sono giusti solo 165 su 362, e 78 vengono scambiati per codici, perché per il modello una fila di cifre somiglia a un'altra. La curva della loss (`curva_loss.png`) scende molto nelle prime tre epoche e poi resta quasi piatta: per questo 20 epoche non migliorano il risultato rispetto a 10.
 
+### Mini test su frasi scritte da noi
+
+Per vedere come vanno i metodi su testi italiani veri, abbiamo scritto 25 frasi con dati inventati ma nel formato italiano (cartella `mini_test/`): 8 facili per le regole, 10 difficili (telefoni fissi, cognomi come Gallo e Neri, indirizzi come "v. Roma 5" o "p.zza Garibaldi 3") e 7 senza dati personali, con numeri che non vanno nascosti (prezzi, orari, numero del treno). Per ogni parola abbiamo scritto a mano l'etichetta giusta. `mini_test.py` fa rispondere i metodi su queste frasi; non serve il dataset, perché usa i modelli già salvati. "Regole + MLP" è il metodo dell'app, con la soglia iniziale 0,5.
+
+F1 per categoria (le 25 frasi non contengono dati WEB):
+
+| Categoria | Regole | Perceptron | MLP | Regole + MLP |
+|---|---:|---:|---:|---:|
+| NOME | – | 0,75 | 0,74 | 0,84 |
+| EMAIL | 1,00 | 1,00 | 0,67 | 1,00 |
+| TELEFONO | 1,00 | 0,29 | 0,50 | 1,00 |
+| INDIRIZZO | 0,63 | 0,45 | 0,16 | 0,67 |
+| DATA | – | 0,50 | 0,56 | 0,67 |
+| CODICE | 1,00 | 0,51 | 0,47 | 0,71 |
+
+| | Regole | Perceptron | MLP | Regole + MLP |
+|---|---:|---:|---:|---:|
+| Parole con dati personali nascoste, con qualsiasi categoria (su 79) | 41 (52%) | 61 (77%) | 63 (80%) | 70 (89%) |
+| Parole normali nascoste per errore (su 207) | 0 | 9 | 9 | 9 |
+
+- **Le regole qui funzionano.** Sul test del dataset prendevano 0 su codici e indirizzi, qui hanno F1 1,00 su telefoni, codici fiscali e IBAN, e 0,63 sugli indirizzi. La differenza viene dal dataset, che ha dati in formato straniero: le regole non erano sbagliate, cercavano formati che nel dataset quasi non ci sono. Inoltre non hanno fatto nessun falso allarme.
+- **I modelli da soli vanno peggio che sul test del dataset**, soprattutto su telefoni e indirizzi italiani, che nel dataset hanno un altro formato.
+- **Insieme sono meglio di ciascun metodo da solo**: l'app nasconde l'89% delle parole con dati personali. Le regole coprono telefoni, email e codici; l'MLP aggiunge nomi e date, che le regole non cercano.
+- **Cosa sfugge ancora**: il cognome "Gallo", le città dopo una virgola ("piazza Duomo 12, Milano", che il modello scambia per un nome), gli indirizzi abbreviati ("v. Roma", "p.zza") e le date scritte in lettere ("2 maggio 1985").
+- **Falsi allarmi**: 7 dei 9 sono nelle frasi senza dati, tutti pezzi di numeri: il prezzo "1.250", "300 euro", il treno "9542", il binario "3" e l'orario "14:35". Anche il numero d'ordine "458721" viene nascosto. Il modello ha imparato che una fila di cifre è spesso un codice.
+
+25 frasi sono poche: questi numeri servono a vedere dove sbagliano i metodi, non a misurarli con precisione.
+
 ## Limiti
 
+- Il dataset ha frasi in italiano ma molti dati in formato straniero (indirizzi come "Princess Street", numeri di previdenza sociale americani, IBAN non italiani). Per questo le regole, pensate per i formati italiani, sul test del dataset sembrano inutili su codici e indirizzi, mentre sulle frasi del mini test funzionano bene. Allo stesso modo i modelli, allenati su quei formati, riconoscono peggio telefoni e indirizzi italiani (vedi "Mini test su frasi scritte da noi").
 - Il dataset è sintetico. Le liste di nomi italiani aiutano, ma i cognomi che sono anche parole comuni sfuggono ancora: in "Ho parlato con Chiara Gallo e con Davide Neri" il modello segnala i nomi ma non "Gallo" e "Neri".
 - Gli indirizzi sono coperti da una regola semplice: "via/viale/piazza/corso/largo/vicolo + nome con la maiuscola + numero civico" (per esempio "via Garibaldi 12" o "piazza Duomo 3/A"), più 15 città principali quando seguono "a" o "in". Restano fuori gli indirizzi senza numero civico, altri tipi di strada (per esempio "lungomare" o "strada"), i nomi di via scritti in minuscolo e le città che non sono nella lista, come "a Lecce". Le città della lista vengono segnalate anche quando non indicano dove abita qualcuno, come in "una gita a Roma".
 - Qualche errore strano sulla punteggiatura: in una frase che finisce con una data ("entro il 15/03/2025.") il punto finale viene segnato come `[DATI_WEB_1]`.
